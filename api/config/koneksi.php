@@ -1,24 +1,18 @@
 <?php
-session_start();
+$host = getenv('DB_HOST') ?: 'localhost';
+$port = getenv('DB_PORT') ?: '3306';
+$user = getenv('DB_USER') ?: 'root';
+$pass = getenv('DB_PASS') ?: '';
+$db   = getenv('DB_NAME') ?: 'usaha_sim';
 
-// Ubah sesuai tempat web dijalankan. Lokal: '/seblak'. Hosting (di folder utama): ''
-define('BASE_URL', '/seblak');
-define('NAMA_USAHA', 'UMKM Jajanan'); // ganti dengan nama usaha
-
-$host = 'localhost';
-$db   = 'usaha_sim';
-$user = 'root';   // Laragon: root
-$pass = '';       // Laragon: kosong
-
-try {
-    $pdo = new PDO("mysql:host=$host;dbname=$db;charset=utf8mb4", $user, $pass, [
-        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-    ]);
-} catch (PDOException $e) {
-    die('Koneksi database gagal: ' . $e->getMessage());
+$conn = mysqli_init();
+if ($host !== 'localhost') {
+    mysqli_ssl_set($conn, NULL, NULL, NULL, NULL, NULL);
 }
 
-function e($teks) {
-    return htmlspecialchars((string)$teks, ENT_QUOTES, 'UTF-8');
+$connected = mysqli_real_connect($conn, $host, $user, $pass, $db, (int)$port, NULL, $host !== 'localhost' ? MYSQLI_CLIENT_SSL : 0);
+
+if (!$connected) {
+    die("Koneksi database gagal: " . mysqli_connect_error());
 }
+?>
